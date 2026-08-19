@@ -8,6 +8,23 @@ export function ResultsTable({ results }: { results: Result[] }) {
         <p className="mt-1 text-xs text-muted-foreground">
           Per-vehicle decision, cost comparison and daily savings.
         </p>
+        <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
+          <div className="rounded-lg bg-secondary/50 p-2.5">
+            <dt className="font-semibold text-foreground">Cold pack shortfall</dt>
+            <dd className="mt-0.5 text-muted-foreground">
+              The energy gap (kWh) between what a cold battery can deliver and what the trip
+              needs, including a 10% arrival reserve. A value greater than 0 triggers
+              preconditioning.
+            </dd>
+          </div>
+          <div className="rounded-lg bg-secondary/50 p-2.5">
+            <dt className="font-semibold text-foreground">Cold soak</dt>
+            <dd className="mt-0.5 text-muted-foreground">
+              A battery pack left in ambient temperatures below 50°F (10°C), which reduces usable
+              range and efficiency until it is warmed by preconditioning.
+            </dd>
+          </div>
+        </dl>
       </div>
 
       {/* Mobile cards */}
