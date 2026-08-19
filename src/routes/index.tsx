@@ -78,7 +78,10 @@ function Index() {
 
         <AiInsights results={results} summary={summary} settings={settings} />
 
-        <ResultsTable results={results} />
+        <div id="optimization-results" className="scroll-mt-6">
+          <ResultsTable results={results} />
+        </div>
+
       </div>
 
       <footer className="mt-10 text-center text-xs text-muted-foreground">
