@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { analyzeFleet, type FleetAnalysis } from "@/lib/ai-analysis.functions";
 import type { Result, Settings, Summary } from "@/lib/fleet";
 
-const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
 
 const PRIORITY_STYLES: Record<string, string> = {
   high: "border-destructive/40 text-destructive",
@@ -84,28 +84,45 @@ export function AiInsights({
         <div className="mt-5 space-y-5">
           <p className="text-sm font-medium">{analysis.headline}</p>
 
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            {[...analysis.recommendations]
-              .sort(
-                (a, b) =>
-                  (PRIORITY_ORDER[a.priority] ?? 99) - (PRIORITY_ORDER[b.priority] ?? 99)
-              )
-              .map((rec, i) => (
-                <div
-                  key={`${rec.vehicleId}-${i}`}
-                  className="rounded-xl border border-border/60 p-3"
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold">{rec.vehicleId}</span>
-                    <Badge variant="outline" className={PRIORITY_STYLES[rec.priority] ?? ""}>
-                      {rec.priority}
-                    </Badge>
-                    <span className="text-xs text-muted-foreground">{rec.window}</span>
-                  </div>
-                  <p className="mt-1.5 text-sm">{rec.action}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{rec.impact}</p>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {(["high", "medium", "low"] as const).map((priority) => {
+              const items = analysis.recommendations.filter((r) => r.priority === priority);
+              return (
+                <div key={priority} className="space-y-2">
+                  <h3
+                    className={`text-xs font-semibold uppercase tracking-wide ${
+                      priority === "high"
+                        ? "text-destructive"
+                        : priority === "medium"
+                          ? "text-primary"
+                          : "text-muted-foreground"
+                    }`}
+                  >
+                    {priority} priority
+                  </h3>
+                  {items.length ? (
+                    items.map((rec, i) => (
+                      <div
+                        key={`${rec.vehicleId}-${i}`}
+                        className="rounded-xl border border-border/60 p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-semibold">{rec.vehicleId}</span>
+                          <Badge variant="outline" className={PRIORITY_STYLES[rec.priority] ?? ""}>
+                            {rec.priority}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">{rec.window}</span>
+                        </div>
+                        <p className="mt-1.5 text-sm">{rec.action}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{rec.impact}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs italic text-muted-foreground">No {priority} priority items.</p>
+                  )}
                 </div>
-              ))}
+              );
+            })}
           </div>
 
           {analysis.settingsAdvice.length ? (
