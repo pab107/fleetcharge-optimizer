@@ -3,6 +3,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
   Line,
   LineChart,
   RadialBar,
@@ -100,6 +101,7 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
             >
               <RadialBar dataKey="value" background={{ fill: "var(--secondary)" }} cornerRadius={8} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v.toFixed(1)}%`} />
+              <Legend verticalAlign="bottom" height={24} iconType="circle" wrapperStyle={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }} />
             </RadialBarChart>
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center">
