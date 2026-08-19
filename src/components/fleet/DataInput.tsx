@@ -123,8 +123,9 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
             variant="ghost"
             size="sm"
             onClick={() => {
-              setText(MOCK_CSV);
-              run(MOCK_CSV);
+              const csv = generateMockCsv();
+              setText(csv);
+              run(csv);
             }}
           >
             <Database className="h-4 w-4" /> Mock data
