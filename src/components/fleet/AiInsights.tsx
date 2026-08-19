@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { analyzeFleet, type FleetAnalysis } from "@/lib/ai-analysis.functions";
 import type { Result, Settings, Summary } from "@/lib/fleet";
 
-const PRIORITY_ORDER: Record<string, number> = { high: 0, medium: 1, low: 2 };
+
 
 const PRIORITY_STYLES: Record<string, string> = {
   high: "border-destructive/40 text-destructive",
