@@ -1,0 +1,78 @@
+import { useRef, useState } from "react";
+import { FileUp, Play, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
+
+export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
+  const [text, setText] = useState(SAMPLE_CSV);
+  const [error, setError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const run = (raw: string) => {
+    try {
+      const vehicles = parseFleet(raw);
+      if (!vehicles.length) throw new Error("No vehicle rows found.");
+      setError(null);
+      onLoad(vehicles);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not parse that data.");
+    }
+  };
+
+  return (
+    <section className="panel p-5 sm:p-6">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:flex sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">Fleet data</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Paste CSV or JSON — Vehicle ID, Model, Battery kWh, SOC %, Departure, Trip miles,
+            Ambient °F.
+          </p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const raw = await file.text();
+              setText(raw);
+              run(raw);
+              e.target.value = "";
+            }}
+          />
+          <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+            <FileUp className="h-4 w-4" /> Upload
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setText(SAMPLE_CSV);
+              run(SAMPLE_CSV);
+            }}
+          >
+            <Sparkles className="h-4 w-4" /> Sample
+          </Button>
+        </div>
+      </div>
+
+      <Textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        spellCheck={false}
+        className="mt-4 h-48 resize-y bg-background/60 font-mono text-xs leading-relaxed"
+      />
+
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+
+      <Button className="mt-4 w-full sm:w-auto" onClick={() => run(text)}>
+        <Play className="h-4 w-4" /> Run optimization
+      </Button>
+    </section>
+  );
+}
