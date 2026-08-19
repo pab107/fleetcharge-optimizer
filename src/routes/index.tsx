@@ -7,6 +7,7 @@ import { DataInput } from "@/components/fleet/DataInput";
 import { SettingsPanel } from "@/components/fleet/SettingsPanel";
 import { ResultsTable } from "@/components/fleet/ResultsTable";
 import { FleetCharts } from "@/components/fleet/FleetCharts";
+import { AiInsights } from "@/components/fleet/AiInsights";
 import { exportCsv, exportPdf } from "@/components/fleet/exports";
 import {
   DEFAULT_SETTINGS,
@@ -74,6 +75,8 @@ function Index() {
           <DataInput onLoad={setVehicles} />
           <SettingsPanel settings={settings} onChange={setSettings} />
         </div>
+
+        <AiInsights results={results} summary={summary} settings={settings} />
 
         <ResultsTable results={results} />
       </div>
