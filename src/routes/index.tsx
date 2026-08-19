@@ -1,24 +1,87 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { Download, FileText, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StatCards } from "@/components/fleet/StatCards";
+import { DataInput } from "@/components/fleet/DataInput";
+import { SettingsPanel } from "@/components/fleet/SettingsPanel";
+import { ResultsTable } from "@/components/fleet/ResultsTable";
+import { FleetCharts } from "@/components/fleet/FleetCharts";
+import { exportCsv, exportPdf } from "@/components/fleet/exports";
+import {
+  DEFAULT_SETTINGS,
+  optimize,
+  parseFleet,
+  SAMPLE_CSV,
+  summarize,
+  type Settings,
+  type Vehicle,
+} from "@/lib/fleet";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const TITLE = "EV Fleet Battery Preconditioning Optimizer";
+const DESCRIPTION =
+  "Decide which electric fleet vehicles need cold-weather battery preconditioning, and see the availability and cost impact before departure.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: `${TITLE} | FleetWarm` },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [vehicles, setVehicles] = useState<Vehicle[]>(() => parseFleet(SAMPLE_CSV));
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+
+  const results = useMemo(() => optimize(vehicles, settings), [vehicles, settings]);
+  const summary = useMemo(() => summarize(results), [results]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="accent-bar grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-primary-foreground">
+            <Zap className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-bold sm:text-2xl">FleetWarm Optimizer</h1>
+            <p className="truncate text-xs text-muted-foreground">
+              EV fleet battery preconditioning planner
+            </p>
+          </div>
+        </div>
+        <div className="col-span-2 flex flex-wrap gap-2 sm:col-auto">
+          <Button variant="outline" size="sm" onClick={() => exportCsv(results)}>
+            <Download className="h-4 w-4" /> CSV
+          </Button>
+          <Button size="sm" onClick={() => exportPdf(results, summary, settings)}>
+            <FileText className="h-4 w-4" /> PDF report
+          </Button>
+        </div>
+      </header>
+
+      <div className="mt-8 space-y-6">
+        <StatCards summary={summary} />
+
+        <FleetCharts results={results} summary={summary} />
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <DataInput onLoad={setVehicles} />
+          <SettingsPanel settings={settings} onChange={setSettings} />
+        </div>
+
+        <ResultsTable results={results} />
+      </div>
+
+      <footer className="mt-10 text-center text-xs text-muted-foreground">
+        Estimates assume off-peak grid charging, a 10% arrival reserve and emergency DC fast
+        charging when a cold pack cannot complete its route.
+      </footer>
+    </main>
   );
 }
