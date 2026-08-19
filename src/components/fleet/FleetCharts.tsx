@@ -82,7 +82,7 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
         </ResponsiveContainer>
       </Panel>
 
-      <Panel title="Cost comparison" subtitle="Preconditioned vs. normal per-vehicle cost">
+      <Panel title="Energy cost comparison" subtitle="Preconditioned vs. normal per-vehicle energy cost">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={results.slice(0, 8).map((r) => ({
