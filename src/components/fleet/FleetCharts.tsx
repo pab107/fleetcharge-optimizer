@@ -85,11 +85,13 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
       <Panel title="Energy cost comparison" subtitle="Preconditioned vs. normal per-vehicle energy cost">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
-            data={results.map((r) => ({
-              id: r.vehicle.vehicleId,
-              normal: Number(r.costWithout.toFixed(2)),
-              precond: Number(r.costWith.toFixed(2)),
-            }))}
+            data={results
+              .filter((r) => r.decision === "PRECOND_REQUIRED")
+              .map((r) => ({
+                id: r.vehicle.vehicleId,
+                normal: Number(r.costWithout.toFixed(2)),
+                precond: Number(r.costWith.toFixed(2)),
+              }))}
             margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
           >
             <CartesianGrid stroke="var(--border)" vertical={false} />
