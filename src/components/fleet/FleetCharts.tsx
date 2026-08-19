@@ -84,13 +84,20 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
 
       <Panel title="Cost comparison" subtitle="Preconditioned vs. normal per-vehicle cost">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={results.slice(0, 8)} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+          <BarChart
+            data={results.slice(0, 8).map((r) => ({
+              id: r.vehicle.vehicleId,
+              normal: Number(r.costWithout.toFixed(2)),
+              precond: Number(r.costWith.toFixed(2)),
+            }))}
+            margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+          >
             <CartesianGrid stroke="var(--border)" vertical={false} />
-            <XAxis dataKey="vehicle.vehicleId" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} interval={0} />
+            <XAxis dataKey="id" tick={{ fontSize: 10, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} interval={0} />
             <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} tickFormatter={(v: number) => `$${v.toFixed(0)}`} />
             <Tooltip contentStyle={tooltipStyle} formatter={(v: number, n: string) => [`$${Number(v).toFixed(2)}`, n]} />
-            <Bar dataKey="costNormal" name="Normal" fill="var(--chart-2)" radius={[4, 4, 0, 0]} maxBarSize={28} />
-            <Bar dataKey="costPrecond" name="Precond" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="normal" name="Normal" fill="var(--chart-2)" radius={[4, 4, 0, 0]} maxBarSize={28} />
+            <Bar dataKey="precond" name="Precond" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={28} />
           </BarChart>
         </ResponsiveContainer>
       </Panel>
