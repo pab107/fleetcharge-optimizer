@@ -44,10 +44,6 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
       return { id: r.vehicle.vehicleId, cumulative: Number(running.toFixed(2)) };
     });
 
-  const gaugeData = [
-    { name: "With optimization", value: summary.availabilityWith, fill: "var(--chart-1)" },
-    { name: "Baseline", value: summary.availabilityWithout, fill: "var(--chart-2)" },
-  ];
 
   return (
     <div className="grid gap-4 lg:grid-cols-3">
