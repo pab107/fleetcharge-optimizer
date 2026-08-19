@@ -92,7 +92,18 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
           >
             <Sparkles className="h-4 w-4" /> Sample
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setText(MOCK_CSV);
+              run(MOCK_CSV);
+            }}
+          >
+            <Database className="h-4 w-4" /> Mock data
+          </Button>
         </div>
+
       </div>
 
       <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-3">
