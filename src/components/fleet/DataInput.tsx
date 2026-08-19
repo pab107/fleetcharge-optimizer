@@ -7,17 +7,43 @@ import { Textarea } from "@/components/ui/textarea";
 import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
 import { fetchSheetCsv } from "@/lib/sheets.functions";
 
-const MOCK_CSV = `Vehicle ID,Model,Battery Capacity (kWh),SOC %,Departure Time,Trip Distance (miles),Ambient Temperature (°F)
-V-1001,Tesla Model Y,75,62,07:30,45,28
-V-1002,Ford F-150 Lightning,98,71,08:00,38,25
-V-1003,Chevy Bolt EV,65,55,08:15,52,30
-V-1004,Hyundai Ioniq 5,77,80,09:00,60,22
-V-1005,VW ID.4,82,45,06:45,35,20
-V-1006,Rivian R1T,135,68,07:00,90,18
-V-1007,Nissan Leaf,40,38,08:30,28,32
-V-1008,BMW i4,83,74,09:15,50,24
-V-1009,Kia EV6,77,59,07:45,70,26
-V-1010,Mercedes EQS,108,85,10:00,55,21`; 
+const MOCK_MODELS = [
+  { model: "Tesla Model Y", battery: 75 },
+  { model: "Ford F-150 Lightning", battery: 98 },
+  { model: "Chevy Bolt EV", battery: 65 },
+  { model: "Hyundai Ioniq 5", battery: 77 },
+  { model: "VW ID.4", battery: 82 },
+  { model: "Rivian R1T", battery: 135 },
+  { model: "Nissan Leaf", battery: 40 },
+  { model: "BMW i4", battery: 83 },
+  { model: "Kia EV6", battery: 77 },
+  { model: "Mercedes EQS", battery: 108 },
+  { model: "Tesla Model 3", battery: 60 },
+  { model: "Polestar 2", battery: 78 },
+];
+
+function randInt(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function formatTime(hour: number, minute: number) {
+  return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
+}
+
+function generateMockCsv(count = 10) {
+  const header = "Vehicle ID,Model,Battery Capacity (kWh),SOC %,Departure Time,Trip Distance (miles),Ambient Temperature (°F)";
+  const rows: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const { model, battery } = MOCK_MODELS[randInt(0, MOCK_MODELS.length - 1)];
+    const id = `V-${1001 + i}`;
+    const soc = randInt(35, 95);
+    const departure = formatTime(randInt(5, 10), randInt(0, 59));
+    const distance = randInt(20, 120);
+    const temp = randInt(15, 65);
+    rows.push(`${id},${model},${battery},${soc},${departure},${distance},${temp}`);
+  }
+  return [header, ...rows].join("\n");
+}
 
 
 export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
