@@ -46,7 +46,7 @@ export function StatCards({ summary }: { summary: Summary }) {
       <Stat
         label="Optimized Fleet availability"
         value={`${summary.availabilityWith.toFixed(0)}%`}
-        sub={`${summary.availabilityWithout.toFixed(0)}% without optimization · +${delta.toFixed(0)} pts`}
+        sub={`${summary.availabilityWithout.toFixed(0)}% without optimization`}
         icon={<Gauge className="h-5 w-5" />}
       />
       <Stat
