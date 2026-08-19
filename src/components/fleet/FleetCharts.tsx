@@ -95,16 +95,16 @@ export function FleetCharts({ results, summary }: { results: Result[]; summary: 
             <RadialBarChart
               data={gaugeData}
               innerRadius="52%"
-              outerRadius="100%"
+              outerRadius="88%"
               startAngle={210}
               endAngle={-30}
             >
               <RadialBar dataKey="value" background={{ fill: "var(--secondary)" }} cornerRadius={8} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v.toFixed(1)}%`} />
-              <Legend verticalAlign="bottom" height={24} iconType="circle" wrapperStyle={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }} />
+              <Legend verticalAlign="bottom" height={28} iconType="circle" wrapperStyle={{ fontSize: "0.75rem", color: "var(--muted-foreground)" }} />
             </RadialBarChart>
           </ResponsiveContainer>
-          <div className="pointer-events-none absolute inset-x-0 bottom-2 text-center">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-6">
             <p className="num text-2xl font-bold text-primary">
               {summary.availabilityWith.toFixed(0)}%
             </p>
