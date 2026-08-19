@@ -1,11 +1,24 @@
 import { useRef, useState } from "react";
-import { FileUp, Play, Sparkles, Sheet, Loader2 } from "lucide-react";
+import { FileUp, Play, Sparkles, Sheet, Loader2, Database } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
 import { fetchSheetCsv } from "@/lib/sheets.functions";
+
+const MOCK_CSV = `Vehicle ID,Model,Battery Capacity (kWh),SOC %,Departure Time,Trip Distance (miles),Ambient Temperature (°F)
+V-1001,Tesla Model Y,75,62,07:30,45,28
+V-1002,Ford F-150 Lightning,98,71,08:00,38,25
+V-1003,Chevy Bolt EV,65,55,08:15,52,30
+V-1004,Hyundai Ioniq 5,77,80,09:00,60,22
+V-1005,VW ID.4,82,45,06:45,35,20
+V-1006,Rivian R1T,135,68,07:00,90,18
+V-1007,Nissan Leaf,40,38,08:30,28,32
+V-1008,BMW i4,83,74,09:15,50,24
+V-1009,Kia EV6,77,59,07:45,70,26
+V-1010,Mercedes EQS,108,85,10:00,55,21`; 
+
 
 export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
   const [text, setText] = useState(SAMPLE_CSV);
@@ -79,7 +92,18 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
           >
             <Sparkles className="h-4 w-4" /> Sample
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setText(MOCK_CSV);
+              run(MOCK_CSV);
+            }}
+          >
+            <Database className="h-4 w-4" /> Mock data
+          </Button>
         </div>
+
       </div>
 
       <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-3">
