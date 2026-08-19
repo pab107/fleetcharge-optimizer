@@ -85,22 +85,27 @@ export function AiInsights({
           <p className="text-sm font-medium">{analysis.headline}</p>
 
           <div className="space-y-2">
-            {analysis.recommendations.map((rec, i) => (
-              <div
-                key={`${rec.vehicleId}-${i}`}
-                className="rounded-xl border border-border/60 p-3"
-              >
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold">{rec.vehicleId}</span>
-                  <Badge variant="outline" className={PRIORITY_STYLES[rec.priority] ?? ""}>
-                    {rec.priority}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">{rec.window}</span>
+            {[...analysis.recommendations]
+              .sort(
+                (a, b) =>
+                  (PRIORITY_ORDER[a.priority] ?? 99) - (PRIORITY_ORDER[b.priority] ?? 99)
+              )
+              .map((rec, i) => (
+                <div
+                  key={`${rec.vehicleId}-${i}`}
+                  className="rounded-xl border border-border/60 p-3"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-semibold">{rec.vehicleId}</span>
+                    <Badge variant="outline" className={PRIORITY_STYLES[rec.priority] ?? ""}>
+                      {rec.priority}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">{rec.window}</span>
+                  </div>
+                  <p className="mt-1.5 text-sm">{rec.action}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{rec.impact}</p>
                 </div>
-                <p className="mt-1.5 text-sm">{rec.action}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">{rec.impact}</p>
-              </div>
-            ))}
+              ))}
           </div>
 
           {analysis.settingsAdvice.length ? (
