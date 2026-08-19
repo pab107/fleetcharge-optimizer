@@ -167,13 +167,13 @@ function toVehicle(raw: Record<string, unknown>, i: number): Vehicle {
     return Number.isFinite(n) ? n : 0;
   };
   return {
-    vehicleId: String(out.vehicleId ?? `EV-${i + 1}`),
-    model: String(out.model ?? "Unknown"),
-    batteryKwh: num(out.batteryKwh) || 75,
-    soc: num(out.soc) || 50,
-    departureTime: String(out.departureTime ?? "06:00"),
-    tripMiles: num(out.tripMiles),
-    ambientF: num(out.ambientF),
+    vehicleId: String(out["vehicleId"] ?? `EV-${i + 1}`),
+    model: String(out["model"] ?? "Unknown"),
+    batteryKwh: num(out["batteryKwh"]) || 75,
+    soc: num(out["soc"]) || 50,
+    departureTime: String(out["departureTime"] ?? "06:00"),
+    tripMiles: num(out["tripMiles"]),
+    ambientF: num(out["ambientF"]),
   };
 }
 
@@ -185,7 +185,8 @@ function parseCsv(text: string): Vehicle[] {
   if (lines.length < 2) throw new Error("CSV needs a header row and at least one vehicle row.");
   const split = (line: string) =>
     line.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
-  const headers = split(lines[0]);
+  const headers = split(lines[0] ?? "");
+
   return lines.slice(1).map((line, i) => {
     const cells = split(line);
     const raw: Record<string, unknown> = {};
