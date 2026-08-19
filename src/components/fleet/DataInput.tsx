@@ -1,13 +1,19 @@
 import { useRef, useState } from "react";
-import { FileUp, Play, Sparkles } from "lucide-react";
+import { FileUp, Play, Sparkles, Sheet, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
+import { fetchSheetCsv } from "@/lib/sheets.functions";
 
 export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
   const [text, setText] = useState(SAMPLE_CSV);
   const [error, setError] = useState<string | null>(null);
+  const [sheetUrl, setSheetUrl] = useState("");
+  const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const getCsv = useServerFn(fetchSheetCsv);
 
   const run = (raw: string) => {
     try {
@@ -19,6 +25,21 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
       setError(e instanceof Error ? e.message : "Could not parse that data.");
     }
   };
+
+  const importSheet = async () => {
+    if (!sheetUrl.trim()) return;
+    setImporting(true);
+    try {
+      const { csv } = await getCsv({ data: { url: sheetUrl.trim() } });
+      setText(csv);
+      run(csv);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google Sheets import failed.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
 
   return (
     <section className="panel p-5 sm:p-6">
