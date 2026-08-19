@@ -74,10 +74,19 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
       if (!vehicles.length) throw new Error("No vehicle rows found.");
       setError(null);
       onLoad(vehicles);
+      toast.success(`Optimization run — ${vehicles.length} vehicles analyzed`);
+      if (typeof document !== "undefined") {
+        document
+          .getElementById("optimization-results")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not parse that data.");
+      const msg = e instanceof Error ? e.message : "Could not parse that data.";
+      setError(msg);
+      toast.error(msg);
     }
   };
+
 
   const importSheet = async () => {
     if (!sheetUrl.trim()) return;
