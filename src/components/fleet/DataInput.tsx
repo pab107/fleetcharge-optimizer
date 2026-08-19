@@ -82,6 +82,40 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
         </div>
       </div>
 
+      <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-3">
+        <label className="text-xs font-medium text-muted-foreground" htmlFor="sheet-url">
+          Import from Google Sheets
+        </label>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <Input
+            id="sheet-url"
+            value={sheetUrl}
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+            onChange={(e) => setSheetUrl(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && importSheet()}
+            className="h-9 text-xs"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-9 shrink-0"
+            disabled={importing || !sheetUrl.trim()}
+            onClick={importSheet}
+          >
+            {importing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sheet className="h-4 w-4" />
+            )}
+            Import
+          </Button>
+        </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Sheet must be shared as “Anyone with the link can view”. First row = headers.
+        </p>
+      </div>
+
+
       <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
