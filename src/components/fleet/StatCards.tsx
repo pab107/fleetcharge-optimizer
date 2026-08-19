@@ -28,7 +28,6 @@ function Stat({
 }
 
 export function StatCards({ summary }: { summary: Summary }) {
-  const delta = summary.availabilityWith - summary.availabilityWithout;
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Stat
