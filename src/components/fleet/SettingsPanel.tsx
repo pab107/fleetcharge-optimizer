@@ -61,8 +61,8 @@ export function SettingsPanel({
               onValueChange={([v]) => onChange({ ...settings, [f.key]: v ?? settings[f.key] })}
             />
             <div className="mt-1.5 flex items-center justify-between text-xs text-muted-foreground/70">
-              <span>Min: {f.format(f.min)}</span>
-              <span>Max: {f.format(f.max)}</span>
+              <span>{f.format(f.min)}</span>
+              <span>{f.format(f.max)}</span>
             </div>
           </div>
         ))}
