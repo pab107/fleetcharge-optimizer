@@ -1,13 +1,19 @@
 import { useRef, useState } from "react";
-import { FileUp, Play, Sparkles } from "lucide-react";
+import { FileUp, Play, Sparkles, Sheet, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
+import { fetchSheetCsv } from "@/lib/sheets.functions";
 
 export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
   const [text, setText] = useState(SAMPLE_CSV);
   const [error, setError] = useState<string | null>(null);
+  const [sheetUrl, setSheetUrl] = useState("");
+  const [importing, setImporting] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const getCsv = useServerFn(fetchSheetCsv);
 
   const run = (raw: string) => {
     try {
@@ -19,6 +25,21 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
       setError(e instanceof Error ? e.message : "Could not parse that data.");
     }
   };
+
+  const importSheet = async () => {
+    if (!sheetUrl.trim()) return;
+    setImporting(true);
+    try {
+      const { csv } = await getCsv({ data: { url: sheetUrl.trim() } });
+      setText(csv);
+      run(csv);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google Sheets import failed.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
 
   return (
     <section className="panel p-5 sm:p-6">
@@ -60,6 +81,40 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
           </Button>
         </div>
       </div>
+
+      <div className="mt-4 rounded-lg border border-border/60 bg-background/40 p-3">
+        <label className="text-xs font-medium text-muted-foreground" htmlFor="sheet-url">
+          Import from Google Sheets
+        </label>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <Input
+            id="sheet-url"
+            value={sheetUrl}
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+            onChange={(e) => setSheetUrl(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && importSheet()}
+            className="h-9 text-xs"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-9 shrink-0"
+            disabled={importing || !sheetUrl.trim()}
+            onClick={importSheet}
+          >
+            {importing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Sheet className="h-4 w-4" />
+            )}
+            Import
+          </Button>
+        </div>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Sheet must be shared as “Anyone with the link can view”. First row = headers.
+        </p>
+      </div>
+
 
       <Textarea
         value={text}
