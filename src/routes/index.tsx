@@ -66,7 +66,18 @@ function Index() {
         </div>
       </header>
 
-      <div className="mt-8 space-y-6">
+      <section className="mt-6 rounded-2xl border border-border/60 bg-card/50 p-4 backdrop-blur-sm sm:p-5">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">FleetWarm Optimizer</strong> helps fleet operators
+          decide which electric vehicles need cold-weather battery preconditioning before departure.
+          It models energy shortfalls, compares normal vs. preconditioned costs, and uses an
+          AI-powered analysis to generate prioritized per-vehicle recommendations. Paste CSV/JSON
+          fleet data, import a public Google Sheet, or generate mock data to explore the analysis
+          in real time.
+        </p>
+      </section>
+
+      <div className="mt-6 space-y-6">
         <StatCards summary={summary} />
 
         <FleetCharts results={results} summary={summary} />
