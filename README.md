@@ -26,6 +26,14 @@ or none (risking vehicles that can't finish their route). Neither is optimal.
   (20 min), off-peak electricity rate ($0.12/kWh), efficiency (3.5 mi/kWh)
 - **Exports** results to CSV and a summary report to PDF
 
+## Results (10-vehicle sample fleet)
+- Flagged 8 of 10 vehicles (80%) as cold-soaked and needing
+  preconditioning, each with a per-vehicle reason
+- Modeled **$551/day in savings (~$16.5K/month)** versus sending
+  vehicles out without preconditioning
+- Most of the savings came from a few vehicles: the model ranks
+  which vehicles matter most, so operators can prioritize
+
 ## Why it matters
 Preconditioning only the vehicles that need it, on off-peak power, raises
 fleet readiness while lowering energy cost: a decision fleet managers
