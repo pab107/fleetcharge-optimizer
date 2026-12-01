@@ -25,6 +25,8 @@ or none (risking vehicles that can't finish their route). Neither is optimal.
 - **Adjustable assumptions:** range loss (default 20%), preconditioning time
   (20 min), off-peak electricity rate ($0.12/kWh), efficiency (3.5 mi/kWh)
 - **Exports** results to CSV and a summary report to PDF
+- **AI-generated recommendations:** prioritized, per-vehicle guidance
+- **Flexible input:** paste CSV/JSON, import a public Google Sheet, or generate mock data
 
 ## Results (10-vehicle sample fleet)
 - Flagged 8 of 10 vehicles (80%) as cold-soaked and needing
