@@ -4,7 +4,7 @@ import { z } from "zod";
 const schema = z.object({ url: z.string().min(10) });
 
 export const fetchSheetCsv = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => schema.parse(data))
+  .validator((data: unknown) => schema.parse(data))
   .handler(async ({ data }) => {
     const idMatch = data.url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
     if (!idMatch) throw new Error("That doesn't look like a Google Sheets URL.");
