@@ -23,11 +23,11 @@ function formatTime(hour: number, minute: number) {
 
 const MOCK_SCENARIOS = [
   // harsh winter, low charge, long routes -> low availability
-  { soc: [18, 45], temp: [-5, 20], dist: [70, 190] },
+  { soc: [18, 45], coldShare: 0.7, dist: [70, 190] },
   // mixed shoulder season
-  { soc: [30, 75], temp: [20, 45], dist: [40, 130] },
+  { soc: [30, 75], coldShare: 0.4, dist: [40, 130] },
   // mild day, well charged, short routes -> high availability
-  { soc: [65, 98], temp: [50, 80], dist: [15, 60] },
+  { soc: [65, 98], coldShare: 0.15, dist: [15, 60] },
 ] as const;
 
 export function generateMockCsv(count = 10) {
@@ -36,6 +36,12 @@ export function generateMockCsv(count = 10) {
   }
   const header = "Vehicle ID,Model,Battery Capacity (kWh),SOC %,Departure Time,Trip Distance (miles),Ambient Temperature (°F)";
   const s = MOCK_SCENARIOS[randInt(0, MOCK_SCENARIOS.length - 1)] ?? MOCK_SCENARIOS[0];
+  // Demo fleets include both cold-soaked and warm vehicles; seasonal weights
+  // still vary readiness without making every vehicle share the same decision.
+  const coldCount = count === 1
+    ? (Math.random() < s.coldShare ? 1 : 0)
+    : Math.max(1, Math.min(count - 1, Math.round(count * s.coldShare)));
+  const offset = randInt(0, count - 1);
   const rows: string[] = [];
   for (let i = 0; i < count; i++) {
     const choice = MOCK_MODELS[randInt(0, MOCK_MODELS.length - 1)];
@@ -47,7 +53,8 @@ export function generateMockCsv(count = 10) {
     const soc = outlier ? randInt(15, 98) : randInt(s.soc[0], s.soc[1]);
     const departure = formatTime(randInt(5, 10), randInt(0, 59));
     const distance = outlier ? randInt(15, 200) : randInt(s.dist[0], s.dist[1]);
-    const temp = randInt(s.temp[0], s.temp[1]) + randInt(-5, 5);
+    const coldVehicle = (i + offset) % count < coldCount;
+    const temp = coldVehicle ? randInt(-10, 30) : randInt(50, 80);
     rows.push(`${id},${model},${battery},${soc},${departure},${distance},${temp}`);
   }
   return [header, ...rows].join("\n");
