@@ -4,6 +4,8 @@ Decides which EV fleet vehicles need battery preconditioning before
 departure, and shows the cost and availability impact across the fleet.
 
 **Live demo:** https://ev-precond-wizard.lovable.app/
+<img width="1504" height="1272" alt="Fleet Optimizer pix" src="https://github.com/user-attachments/assets/b09c90b7-cea6-498a-ade4-19b446e5250b" />
+
 
 ## The problem
 In cold weather, EV batteries can lose a significant share of usable range.
