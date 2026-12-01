@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Download, FileText, Zap } from "lucide-react";
+import { Database, Download, FileText, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { generateMockCsv } from "@/lib/mock-fleet";
+import { toast } from "sonner";
 import { StatCards } from "@/components/fleet/StatCards";
 import { DataInput } from "@/components/fleet/DataInput";
 import { SettingsPanel } from "@/components/fleet/SettingsPanel";
@@ -30,6 +33,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: DESCRIPTION },
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
@@ -38,6 +43,10 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [vehicles, setVehicles] = useState<Vehicle[]>(() => parseFleet(SAMPLE_CSV));
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [text, setText] = useState(SAMPLE_CSV);
+  const [fleetSize, setFleetSize] = useState("10");
+  const count = Number(fleetSize);
+  const validSize = Number.isInteger(count) && count >= 1 && count <= 500;
 
   const results = useMemo(() => optimize(vehicles, settings), [vehicles, settings]);
   const summary = useMemo(() => summarize(results), [results]);
@@ -66,6 +75,42 @@ function Index() {
         </div>
       </header>
 
+      <form
+        className="mt-5 flex flex-wrap items-end gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!validSize) return;
+          const csv = generateMockCsv(count);
+          setText(csv);
+          setVehicles(parseFleet(csv));
+          toast.success(`Optimization run — ${count} vehicles analyzed`);
+        }}
+      >
+        <div>
+          <label htmlFor="fleet-size" className="mb-1.5 block text-sm font-medium">
+            Fleet size
+          </label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="fleet-size"
+              type="number"
+              min={1}
+              max={500}
+              step={1}
+              required
+              value={fleetSize}
+              onChange={(event) => setFleetSize(event.target.value)}
+              className="w-24"
+              aria-describedby="fleet-size-range"
+            />
+            <span id="fleet-size-range" className="text-xs text-muted-foreground">vehicles (1–500)</span>
+          </div>
+        </div>
+        <Button type="submit" variant="outline" size="sm" className="h-9" disabled={!validSize}>
+          <Database className="h-4 w-4" /> Generate mock fleet
+        </Button>
+      </form>
+
       <section className="mt-6 rounded-2xl border border-border/60 bg-card/50 p-4 backdrop-blur-sm sm:p-5">
         <p className="text-sm leading-relaxed text-muted-foreground">
           <strong className="text-foreground">FleetWarm Optimizer</strong> helps fleet operators
@@ -83,7 +128,7 @@ function Index() {
         <FleetCharts results={results} summary={summary} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <DataInput onLoad={setVehicles} />
+          <DataInput onLoad={setVehicles} text={text} setText={setText} fleetSize={count} />
           <SettingsPanel settings={settings} onChange={setSettings} />
         </div>
 

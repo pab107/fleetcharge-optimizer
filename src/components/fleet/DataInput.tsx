@@ -7,63 +7,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { parseFleet, SAMPLE_CSV, type Vehicle } from "@/lib/fleet";
 import { fetchSheetCsv } from "@/lib/sheets.functions";
 import { toast } from "sonner";
+import { generateMockCsv } from "@/lib/mock-fleet";
 
 
-const MOCK_MODELS = [
-  { model: "Tesla Model Y", battery: 75 },
-  { model: "Ford F-150 Lightning", battery: 98 },
-  { model: "Chevy Bolt EV", battery: 65 },
-  { model: "Hyundai Ioniq 5", battery: 77 },
-  { model: "VW ID.4", battery: 82 },
-  { model: "Rivian R1T", battery: 135 },
-  { model: "Nissan Leaf", battery: 40 },
-  { model: "BMW i4", battery: 83 },
-  { model: "Kia EV6", battery: 77 },
-  { model: "Mercedes EQS", battery: 108 },
-  { model: "Tesla Model 3", battery: 60 },
-  { model: "Polestar 2", battery: 78 },
-];
-
-function randInt(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function formatTime(hour: number, minute: number) {
-  return `${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
-}
-
-const MOCK_SCENARIOS = [
-  // harsh winter, low charge, long routes -> low availability
-  { soc: [18, 45], temp: [-5, 20], dist: [70, 190] },
-  // mixed shoulder season
-  { soc: [30, 75], temp: [20, 45], dist: [40, 130] },
-  // mild day, well charged, short routes -> high availability
-  { soc: [65, 98], temp: [50, 80], dist: [15, 60] },
-] as const;
-
-function generateMockCsv(count = 10) {
-  const header = "Vehicle ID,Model,Battery Capacity (kWh),SOC %,Departure Time,Trip Distance (miles),Ambient Temperature (°F)";
-  const s = MOCK_SCENARIOS[randInt(0, MOCK_SCENARIOS.length - 1)]!;
-  const rows: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const choice = MOCK_MODELS[randInt(0, MOCK_MODELS.length - 1)]!;
-    const id = `V-${1001 + i}`;
-    const { model, battery } = choice;
-    // a few outliers so each run still has spread within the scenario
-    const outlier = Math.random() < 0.2;
-    const soc = outlier ? randInt(15, 98) : randInt(s.soc[0], s.soc[1]);
-    const departure = formatTime(randInt(5, 10), randInt(0, 59));
-    const distance = outlier ? randInt(15, 200) : randInt(s.dist[0], s.dist[1]);
-    const temp = randInt(s.temp[0], s.temp[1]) + randInt(-5, 5);
-    rows.push(`${id},${model},${battery},${soc},${departure},${distance},${temp}`);
-  }
-  return [header, ...rows].join("\n");
-}
-
-
-
-export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
-  const [text, setText] = useState(SAMPLE_CSV);
+export function DataInput({ onLoad, text, setText, fleetSize }: {
+  onLoad: (v: Vehicle[]) => void;
+  text: string;
+  setText: (text: string) => void;
+  fleetSize: number;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [sheetUrl, setSheetUrl] = useState("");
   const [importing, setImporting] = useState(false);
@@ -146,8 +98,9 @@ export function DataInput({ onLoad }: { onLoad: (v: Vehicle[]) => void }) {
           <Button
             variant="ghost"
             size="sm"
+            disabled={!Number.isInteger(fleetSize) || fleetSize < 1 || fleetSize > 500}
             onClick={() => {
-              const csv = generateMockCsv();
+              const csv = generateMockCsv(fleetSize);
               setText(csv);
               run(csv);
             }}

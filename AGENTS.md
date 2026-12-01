@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep mock fleet generation in a browser-safe utility and fleet input text in the index route so top-level and data-input controls share the same dataset.
