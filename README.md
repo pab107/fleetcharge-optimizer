@@ -1,4 +1,4 @@
-# FleetCharge Optimizer
+# FleetWarm Optimizer
 
 Decides which EV fleet vehicles need battery preconditioning before
 departure, and shows the cost and availability impact across the fleet.
